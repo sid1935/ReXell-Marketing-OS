@@ -1,0 +1,209 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Settings Controller
+   ========================================================== */
+
+let settingsData = {};
+
+/* ==========================================================
+   Load Settings
+   ========================================================== */
+
+function loadSettings(){
+
+    google.script.run
+
+        .withSuccessHandler(renderSettings)
+
+        .withFailureHandler(function(error){
+
+            alert(error);
+
+        })
+
+        .getSettings();
+
+}
+
+/* ==========================================================
+   Render Settings
+   ========================================================== */
+
+function renderSettings(settings){
+
+    settingsData = settings || {};
+
+    setInputValue("settingGemini", settings.geminiApiKey);
+    setInputValue("settingOpenRouter", settings.openRouterApiKey);
+    setInputValue("settingNewsApi", settings.newsApiKey);
+
+    setInputValue("settingLinkedIn", settings.linkedinToken);
+    setInputValue("settingInstagram", settings.instagramToken);
+    setInputValue("settingTwitter", settings.twitterToken);
+
+    setInputValue("settingCompany", settings.companyName);
+    setInputValue("settingWebsite", settings.website);
+    setInputValue("settingTone", settings.brandTone);
+    setInputValue("settingIndustry", settings.industry);
+
+    setInputValue("settingPublishTime", settings.publishTime);
+
+    setCheckboxValue("settingAutoApproval", settings.autoApproval);
+
+    setCheckboxValue("settingAutoPublish", settings.autoPublish);
+
+}
+
+/* ==========================================================
+   Save Settings
+   ========================================================== */
+
+function saveSettings(){
+
+    const settings = {
+
+        geminiApiKey:
+            getInputValue("settingGemini"),
+
+        openRouterApiKey:
+            getInputValue("settingOpenRouter"),
+
+        newsApiKey:
+            getInputValue("settingNewsApi"),
+
+        linkedinToken:
+            getInputValue("settingLinkedIn"),
+
+        instagramToken:
+            getInputValue("settingInstagram"),
+
+        twitterToken:
+            getInputValue("settingTwitter"),
+
+        companyName:
+            getInputValue("settingCompany"),
+
+        website:
+            getInputValue("settingWebsite"),
+
+        brandTone:
+            getInputValue("settingTone"),
+
+        industry:
+            getInputValue("settingIndustry"),
+
+        publishTime:
+            getInputValue("settingPublishTime"),
+
+        autoApproval:
+            getCheckboxValue("settingAutoApproval"),
+
+        autoPublish:
+            getCheckboxValue("settingAutoPublish")
+
+    };
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            if(typeof showToast === "function"){
+
+                showToast(
+                    "Settings Saved Successfully",
+                    "success"
+                );
+
+            }else{
+
+                alert("Settings Saved Successfully");
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            if(typeof showToast === "function"){
+
+                showToast(error,"error");
+
+            }else{
+
+                alert(error);
+
+            }
+
+        })
+
+        .saveSettings(settings);
+
+}
+
+/* ==========================================================
+   Helpers
+   ========================================================== */
+
+function setInputValue(id,value){
+
+    const element =
+        document.getElementById(id);
+
+    if(!element) return;
+
+    element.value = value || "";
+
+}
+
+function getInputValue(id){
+
+    const element =
+        document.getElementById(id);
+
+    if(!element) return "";
+
+    return element.value;
+
+}
+
+function setCheckboxValue(id,value){
+
+    const element =
+        document.getElementById(id);
+
+    if(!element) return;
+
+    element.checked = value === true;
+
+}
+
+function getCheckboxValue(id){
+
+    const element =
+        document.getElementById(id);
+
+    if(!element) return false;
+
+    return element.checked;
+
+}
+
+/* ==========================================================
+   Startup
+   ========================================================== */
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function(){
+
+        loadSettings();
+
+    }
+
+);
+
+</script>

@@ -1,0 +1,199 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Analytics Controller
+========================================================== */
+
+function loadAnalytics() {
+
+    google.script.run
+
+        .withSuccessHandler(updateAnalytics)
+
+        .withFailureHandler(showAnalyticsError)
+
+        .getDashboardData();
+
+}
+
+/* ==========================================================
+   Update Analytics
+========================================================== */
+
+function updateAnalytics(data) {
+
+    if (!data) return;
+
+    /* KPI Cards */
+
+    setAnalyticsValue(
+        "analyticsCampaigns",
+        data.campaignCount
+    );
+
+    setAnalyticsValue(
+        "analyticsApproved",
+        data.approvedCount
+    );
+
+    setAnalyticsValue(
+        "analyticsPending",
+        data.pendingCount
+    );
+
+    setAnalyticsValue(
+        "analyticsNews",
+        data.newsCount
+    );
+
+    /* Performance */
+
+    const approvalRate =
+
+        data.campaignCount === 0
+
+        ? 0
+
+        : Math.round(
+
+            (data.approvedCount /
+
+            data.campaignCount) * 100
+
+        );
+
+    const pendingRate =
+
+        data.campaignCount === 0
+
+        ? 0
+
+        : Math.round(
+
+            (data.pendingCount /
+
+            data.campaignCount) * 100
+
+        );
+
+    setAnalyticsValue(
+        "approvalRate",
+        approvalRate + "%"
+    );
+
+    setAnalyticsValue(
+        "pendingReviews",
+        data.pendingCount
+    );
+
+    setAnalyticsValue(
+        "processedArticles",
+        data.newsCount
+    );
+
+    setAnalyticsValue(
+        "aiSuccessRate",
+        "100%"
+    );
+
+    /* Status Breakdown */
+
+    setAnalyticsValue(
+        "approvedPercent",
+        approvalRate + "%"
+    );
+
+    setAnalyticsValue(
+        "pendingPercent",
+        pendingRate + "%"
+    );
+
+    const approvedBar =
+        document.getElementById("approvedBar");
+
+    if (approvedBar) {
+
+        approvedBar.style.width =
+            approvalRate + "%";
+
+    }
+
+    const pendingBar =
+        document.getElementById("pendingBar");
+
+    if (pendingBar) {
+
+        pendingBar.style.width =
+            pendingRate + "%";
+
+    }
+
+}
+
+/* ==========================================================
+   Helper
+========================================================== */
+
+function setAnalyticsValue(id, value) {
+
+    const element =
+        document.getElementById(id);
+
+    if (!element) return;
+
+    element.innerHTML = value ?? "-";
+
+}
+
+/* ==========================================================
+   Error Handling
+========================================================== */
+
+function showAnalyticsError(error) {
+
+    console.error(error);
+
+    alert(
+        "Unable to load Analytics.\n\n" + error
+    );
+
+}
+
+/* ==========================================================
+   Refresh
+========================================================== */
+
+function refreshAnalytics() {
+
+    loadAnalytics();
+
+}
+
+/* ==========================================================
+   Refresh All
+========================================================== */
+
+function refreshAllAnalytics() {
+
+    loadAnalytics();
+
+    if (typeof loadDashboard === "function") {
+
+        loadDashboard();
+
+    }
+
+}
+
+/* ==========================================================
+   Startup
+========================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    loadAnalytics();
+
+});
+
+</script>

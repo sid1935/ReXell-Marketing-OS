@@ -1,0 +1,465 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Approval Queue Controller
+   ========================================================== */
+
+let approvalCampaigns = [];
+
+let filteredApprovalCampaigns = [];
+
+/* ==========================================================
+   Load Approval Queue
+   ========================================================== */
+
+function loadApprovalQueue() {
+
+    const container =
+        document.getElementById("approvalContainer");
+
+    if (!container) return;
+
+    container.innerHTML = `
+
+        <div class="bg-white rounded-2xl shadow-sm p-12 text-center">
+
+            <div class="text-5xl mb-6">
+
+                ⏳
+
+            </div>
+
+            <h2 class="text-2xl font-bold">
+
+                Loading Approval Queue...
+
+            </h2>
+
+        </div>
+
+    `;
+
+    google.script.run
+
+        .withSuccessHandler(renderApprovalQueue)
+
+        .withFailureHandler(showApprovalError)
+
+        .getCampaigns();
+
+}
+
+/* ==========================================================
+   Render Queue
+   ========================================================== */
+
+function renderApprovalQueue(campaigns){
+
+    approvalCampaigns = campaigns || [];
+
+    filterApprovalQueue();
+
+}
+
+/* ==========================================================
+   Search • Filter • Sort
+========================================================== */
+
+function filterApprovalQueue(){
+
+    const container =
+        document.getElementById("approvalContainer");
+
+    if(!container) return;
+
+    const search =
+        (document.getElementById("approvalSearch")?.value || "")
+        .toLowerCase();
+
+    const status =
+        document.getElementById("approvalStatus")?.value || "ALL";
+
+    const sort =
+        document.getElementById("approvalSort")?.value || "NEWEST";
+
+    filteredApprovalCampaigns = approvalCampaigns.filter(function(campaign){
+
+       const matchesSearch =
+
+    (campaign.name || "").toLowerCase().includes(search)
+
+    ||
+
+    (campaign.article || "").toLowerCase().includes(search);
+
+        const matchesStatus =
+
+            status === "ALL"
+
+            ||
+
+            campaign.status === status;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if(sort === "OLDEST"){
+
+        filteredApprovalCampaigns.reverse();
+
+    }
+
+    const pendingCount = approvalCampaigns.filter(function(c){
+
+        return c.status === "PENDING_APPROVAL";
+
+    }).length;
+
+    document.getElementById("pendingBadge").innerHTML =
+
+        pendingCount + " Pending";
+
+    document.getElementById("approvalCount").innerHTML =
+
+        filteredApprovalCampaigns.length +
+
+        " Campaign(s)";
+
+    if(filteredApprovalCampaigns.length===0){
+
+        container.innerHTML = `
+
+        <div class="col-span-2 bg-white rounded-2xl shadow-sm p-16 text-center">
+
+            <div class="text-6xl">
+
+                📭
+
+            </div>
+
+            <h2 class="text-3xl font-bold mt-6">
+
+                No Matching Campaigns
+
+            </h2>
+
+        </div>
+
+        `;
+
+        return;
+
+    }
+
+    let html = "";
+
+    filteredApprovalCampaigns.forEach(function(campaign){
+
+        html += createApprovalCard(campaign);
+
+    });
+
+    container.innerHTML = html;
+
+}
+
+    
+/* ==========================================================
+   Approval Card
+   ========================================================== */
+
+function createApprovalCard(campaign){
+
+    return `
+
+        <div class="bg-white rounded-2xl shadow-sm p-8">
+
+            <div class="flex justify-between items-start">
+
+                <div class="flex-1">
+
+                    <h2 class="text-2xl font-bold text-slate-800">
+
+                        ${campaign.name || "Untitled Campaign"}
+
+                    </h2>
+
+                    <p class="text-slate-500 mt-2">
+
+                        ${campaign.created}
+
+                    </p>
+
+                </div>
+
+              ${campaign.status === "APPROVED"
+    ? '<span class="bg-green-100 text-green-700 px-4 py-2 rounded-xl font-semibold">Approved</span>'
+    : campaign.status === "REJECTED"
+        ? '<span class="bg-red-100 text-red-700 px-4 py-2 rounded-xl font-semibold">Rejected</span>'
+        : '<span class="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-xl font-semibold">Pending Approval</span>'
+}
+
+            </div>
+
+            <div class="border-t border-slate-200 my-6"></div>
+
+            <h3 class="font-semibold text-slate-700">
+
+                Selected Article
+
+            </h3>
+
+            <p class="mt-2 text-slate-600">
+
+                ${campaign.article || "No article available."}
+
+            </p>
+
+            <h3 class="font-semibold text-slate-700 mt-6">
+
+                Why AI Selected This
+
+            </h3>
+
+            <p class="mt-2 text-slate-600 whitespace-pre-wrap">
+
+               ${campaign.reason || "No reason available."}
+
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-8">
+
+            
+
+                <button
+                    onclick="approveCampaignUI('${campaign.id}')"
+                    class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    ✅ Approve
+
+                </button>
+
+                <button
+                    onclick="rejectCampaignUI('${campaign.id}')"
+                    class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    ❌ Reject
+
+                </button>
+
+                <button
+                    onclick="regenerateCampaignUI('${campaign.id}')"
+                    class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    🔄 Regenerate
+
+                </button>
+
+${campaign.docUrl ? `
+
+<a
+    href="${campaign.docUrl}"
+    target="_blank"
+    onclick="event.stopPropagation()"
+    class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+    📄 Google Doc
+
+</a>
+
+` : ""}
+
+                <button
+                    onclick="openCampaign('${campaign.id}')"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    👁 View Details
+
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+/* ==========================================================
+   Approve
+   ========================================================== */
+
+function approveCampaignUI(id){
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            loadApprovalQueue();
+
+            loadDashboard();
+
+            refreshCampaignLibrary();
+
+            if(typeof loadAnalytics === "function"){
+
+    loadAnalytics();
+
+}
+
+            alert("Campaign Approved.");
+
+        })
+
+        .withFailureHandler(alert)
+
+        .approveCampaign(id);
+
+}
+
+/* ==========================================================
+   Reject
+   ========================================================== */
+
+function rejectCampaignUI(id){
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            loadApprovalQueue();
+
+            loadDashboard();
+
+            refreshCampaignLibrary();
+
+            if(typeof loadAnalytics === "function"){
+
+    loadAnalytics();
+
+}
+
+            alert("Campaign Rejected.");
+
+        })
+
+        .withFailureHandler(alert)
+
+        .rejectCampaign(id);
+
+}
+
+/* ==========================================================
+   Regenerate Campaign
+   ========================================================== */
+
+function regenerateCampaignUI(id){
+
+    if(!confirm("Regenerate this campaign?")){
+
+        return;
+
+    }
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            loadApprovalQueue();
+
+            loadDashboard();
+
+            refreshCampaignLibrary();
+
+            if(typeof loadAnalytics === "function"){
+
+    loadAnalytics();
+
+}
+
+            alert("Campaign Regenerated Successfully.");
+
+        })
+
+        .withFailureHandler(function(error){
+
+            alert(error);
+
+        })
+
+        .regenerateCampaign(id);
+
+}
+
+/* ==========================================================
+   Error Handling
+   ========================================================== */
+
+function showApprovalError(error){
+
+    console.error(error);
+
+    const container =
+        document.getElementById("approvalContainer");
+
+    if(!container) return;
+
+    container.innerHTML = `
+
+        <div class="bg-white rounded-2xl shadow-sm p-16 text-center">
+
+            <div class="text-6xl">
+
+                ❌
+
+            </div>
+
+            <h2 class="text-3xl font-bold mt-6">
+
+                Unable to Load Approval Queue
+
+            </h2>
+
+            <p class="text-slate-500 mt-4">
+
+                ${error}
+
+            </p>
+
+            <button
+                onclick="loadApprovalQueue()"
+                class="mt-8 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl">
+
+                Try Again
+
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+/* ==========================================================
+   Refresh Queue
+   ========================================================== */
+
+function refreshApprovalQueue(){
+
+    loadApprovalQueue();
+
+}
+
+/* ==========================================================
+   Startup
+   ========================================================== */
+
+document.addEventListener("DOMContentLoaded",function(){
+
+    loadApprovalQueue();
+
+});
+
+</script>

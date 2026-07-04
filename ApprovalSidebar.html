@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+  <base target="_top">
+
+  <style>
+
+    body{
+
+      font-family:Arial;
+
+      padding:20px;
+
+    }
+
+    h2{
+
+      color:#1565C0;
+
+    }
+
+    button{
+
+      width:100%;
+
+      padding:12px;
+
+      margin-top:10px;
+
+      font-size:15px;
+
+    }
+
+    .card{
+
+      border:1px solid #ddd;
+
+      border-radius:8px;
+
+      padding:15px;
+
+      margin-bottom:15px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<h2>ReXell Approval Center</h2>
+
+<div class="card">
+
+<b>Campaign</b>
+
+<p id="campaign"></p>
+
+<b>Selected Article</b>
+
+<p id="article"></p>
+
+<b>Why Selected</b>
+
+<p id="reason"></p>
+
+<b>Status</b>
+
+<p id="status"></p>
+
+</div>
+
+<button onclick="approve()">
+
+Approve
+
+</button>
+
+<button onclick="reject()">
+
+Reject
+
+</button>
+
+<button onclick="regenerate()">
+
+Regenerate
+
+</button>
+
+<script>
+
+google.script.run
+.withSuccessHandler(showCampaign)
+.getLatestCampaign();
+
+function showCampaign(c){
+
+document.getElementById("campaign").innerHTML=c.name;
+
+document.getElementById("article").innerHTML=c.article;
+
+document.getElementById("reason").innerHTML=c.reason;
+
+document.getElementById("status").innerHTML=c.status;
+
+}
+
+function approve(){
+
+google.script.run.approveCampaign();
+
+}
+
+function reject(){
+
+google.script.run.rejectCampaign();
+
+}
+
+function regenerate(){
+
+google.script.run.generateCampaign();
+
+}
+
+</script>
+
+</body>
+
+</html>

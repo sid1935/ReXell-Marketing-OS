@@ -1,0 +1,481 @@
+<div class="h-full overflow-y-auto bg-slate-100">
+  
+    <!-- Header -->
+
+    <div class="bg-white border-b border-slate-200 px-10 py-8">
+
+        <div class="flex justify-between items-start">
+
+            <div>
+
+                <button
+                    onclick="showCampaignLibrary()"
+                    class="text-blue-600 hover:text-blue-800 font-semibold">
+
+                    ← Back to Campaign Library
+
+                </button>
+
+                <h1
+                    id="detailCampaignName"
+                    class="text-4xl font-bold text-slate-800 mt-4">
+
+                    Campaign Name
+
+                </h1>
+
+                <p
+                    id="detailCreated"
+                    class="text-slate-500 mt-2">
+
+                    Created
+
+                </p>
+
+            </div>
+
+            <div class="flex items-center gap-3">
+
+                <span
+                    id="detailStatus"
+                    class="px-5 py-3 rounded-xl bg-yellow-100 text-yellow-700 font-semibold">
+
+                    Pending
+
+                </span>
+
+                <a
+                    id="detailDocButton"
+                    href="#"
+                    target="_blank"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    📄 Open Google Doc
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Main Layout -->
+
+    <div class="grid grid-cols-3 gap-8 p-8">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="col-span-2 space-y-6">
+
+            <!-- Selected Article -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+                <h2 class="text-2xl font-bold text-slate-800">
+
+                    📰 Selected Article
+
+                </h2>
+
+                <p
+                    id="detailArticle"
+                    class="mt-6 text-slate-700 leading-8">
+
+                    -
+
+                </p>
+
+            </div>
+
+            <!-- Why AI Selected This -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+                <h2 class="text-2xl font-bold text-slate-800">
+
+                    🤖 Why AI Selected This
+
+                </h2>
+
+                <p
+                    id="detailReason"
+                    class="mt-6 text-slate-600 leading-8 whitespace-pre-wrap">
+
+                    -
+
+                </p>
+
+            </div>
+
+            <!-- LinkedIn -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+              <div class="flex justify-between items-center">
+
+    <div>
+
+        <h2 class="text-2xl font-bold">
+
+            💼 LinkedIn
+
+        </h2>
+
+        <p
+            id="linkedinCount"
+            class="text-xs text-slate-500 mt-1">
+
+            0 Characters
+
+        </p>
+
+    </div>
+
+    <button
+        onclick="copyField('detailLinkedIn')"
+        class="text-blue-600 hover:text-blue-800 font-semibold">
+
+        📋 Copy
+
+    </button>
+
+</div>
+
+                <div
+                    id="detailLinkedIn"
+                    class="mt-6 whitespace-pre-wrap text-slate-700 leading-8">
+
+                    -
+
+                </div>
+
+            </div>
+
+            <!-- Instagram -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+                <div class="flex justify-between items-center">
+
+    <div>
+
+        <h2 class="text-2xl font-bold">
+
+            📸 Instagram
+
+        </h2>
+
+        <p
+            id="instagramCount"
+            class="text-xs text-slate-500 mt-1">
+
+            0 Characters
+
+        </p>
+
+    </div>
+
+    <button
+        onclick="copyField('detailInstagram')"
+        class="text-blue-600 hover:text-blue-800 font-semibold">
+
+        📋 Copy
+
+    </button>
+
+</div>
+
+                <div
+                    id="detailInstagram"
+                    class="mt-6 whitespace-pre-wrap text-slate-700 leading-8">
+
+                    -
+
+                </div>
+
+            </div>
+
+            <!-- Twitter / X -->
+
+            <div class="flex justify-between items-center">
+
+    <div>
+
+        <h2 class="text-2xl font-bold">
+
+            🐦 Twitter / X
+
+        </h2>
+
+        <p
+            id="twitterCount"
+            class="text-xs text-slate-500 mt-1">
+
+            0 / 280 Characters
+
+        </p>
+
+    </div>
+
+    <button
+        onclick="copyField('detailTwitter')"
+        class="text-blue-600 hover:text-blue-800 font-semibold">
+
+        📋 Copy
+
+    </button>
+
+</div>
+
+                <div
+                    id="detailTwitter"
+                    class="mt-6 whitespace-pre-wrap text-slate-700 leading-8">
+
+                    -
+
+                </div>
+
+            </div>
+
+                      <!-- Carousel -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+                <div class="flex justify-between items-center">
+
+                    <h2 class="text-2xl font-bold">
+
+                        🎠 Carousel
+
+                    </h2>
+
+                    <button
+                        onclick="copyField('detailCarousel')"
+                        class="text-blue-600 hover:text-blue-800 font-semibold">
+
+                        Copy
+
+                    </button>
+
+                </div>
+
+                <div
+                    id="detailCarousel"
+                    class="mt-6 whitespace-pre-wrap text-slate-700 leading-8">
+
+                    -
+
+                </div>
+
+            </div>
+
+            <!-- AI Image Prompt -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-8">
+
+                <div class="flex justify-between items-center">
+
+                    <h2 class="text-2xl font-bold">
+
+                        🎨 AI Image Prompt
+
+                    </h2>
+
+                    <button
+                        onclick="copyField('detailImagePrompt')"
+                        class="text-blue-600 hover:text-blue-800 font-semibold">
+
+                        Copy
+
+                    </button>
+
+                </div>
+
+                <div
+                    id="detailImagePrompt"
+                    class="mt-6 whitespace-pre-wrap text-slate-700 leading-8">
+
+                    -
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- RIGHT COLUMN -->
+        <!-- ====================================================== -->
+
+        <div class="space-y-6">
+
+            <!-- AI Generated Image -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+
+                <h2 class="text-2xl font-bold">
+
+                    🖼 AI Image
+
+                </h2>
+
+                <div class="mt-6">
+
+                    <img
+                        id="detailImage"
+                        src=""
+                        class="w-full rounded-xl border border-slate-200 hidden">
+
+                    <div
+                        id="imagePlaceholder"
+                        class="h-72 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400">
+
+                        No Image Generated
+
+                    </div>
+
+                </div>
+
+                <button
+                    id="generateImageBtn"
+                    class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold">
+
+                    🎨 Generate AI Image
+
+                </button>
+
+            </div>
+
+            <!-- Workflow Status -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+
+                <h2 class="text-2xl font-bold">
+
+                    ⚙ Workflow
+
+                </h2>
+
+                <div class="mt-6 space-y-4">
+
+                    <div class="flex justify-between">
+
+                        <span class="text-slate-500">
+
+                            Status
+
+                        </span>
+
+                        <span
+                            id="workflowStatus"
+                            class="font-semibold">
+
+                            -
+
+                        </span>
+
+                    </div>
+
+                    <div class="flex justify-between">
+
+                        <span class="text-slate-500">
+
+                            Approved By
+
+                        </span>
+
+                        <span
+                            id="workflowApprovedBy"
+                            class="font-semibold">
+
+                            -
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+                        <!-- Actions -->
+
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+
+                <h2 class="text-2xl font-bold">
+
+                    🚀 Actions
+
+                </h2>
+
+                <div class="mt-6 space-y-4">
+
+                    <button
+                        id="approveCampaignBtn"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold">
+
+                        ✅ Approve Campaign
+
+                    </button>
+
+                    <button
+                        id="rejectCampaignBtn"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold">
+
+                        ❌ Reject Campaign
+
+                    </button>
+
+                    <button
+                        id="regenerateCampaignBtn"
+                        class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-xl font-semibold">
+
+                        🔄 Regenerate Campaign
+
+                    </button>
+
+                    <a
+                        id="detailDocButtonBottom"
+                        href="#"
+                        target="_blank"
+                        class="block text-center bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+
+                        📄 Open Google Doc
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ==========================================================
+   Copy Helper
+========================================================== */
+
+function copyField(id){
+
+    const element = document.getElementById(id);
+
+    if(!element) return;
+
+    const text = element.innerText || element.textContent;
+
+    navigator.clipboard.writeText(text)
+        .then(function(){
+
+            console.log("Copied:", id);
+
+        });
+
+}
+
+</script>

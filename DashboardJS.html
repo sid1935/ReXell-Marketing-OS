@@ -1,0 +1,316 @@
+<script>
+
+  let latestCampaign = null;
+
+/* ==========================================================
+   ReXell Marketing OS
+   Dashboard Controller
+   ========================================================== */
+
+function loadDashboard() {
+
+    google.script.run
+
+        .withSuccessHandler(updateDashboard)
+
+        .withFailureHandler(showError)
+
+        .getDashboardData();
+
+}
+
+/* ==========================================================
+   Dashboard UI
+   ========================================================== */
+
+function updateDashboard(data) {
+
+    if (!data) return;
+
+latestCampaign = data.latestCampaign;
+
+    setText("newsCount", data.newsCount);
+    setText("campaignCount", data.campaignCount);
+    setText("pendingCount", data.pendingCount);
+    setText("approvedCount", data.approvedCount);
+
+    if (data.latestCampaign) {
+
+        setText("campaignTitle", data.latestCampaign.title);
+        setText("campaignArticle", data.latestCampaign.article);
+        setText("campaignReason", data.latestCampaign.reason);
+        setText("campaignStatus", data.latestCampaign.status);
+
+    }
+
+}
+
+/* ==========================================================
+   Status
+   ========================================================== */
+
+function setStatus(message, percent) {
+
+    const status =
+        document.getElementById("aiStatus");
+
+    if (status) {
+
+        status.innerHTML = message;
+
+    }
+
+    setProgress(percent);
+
+}
+
+/* ==========================================================
+   Generate Campaign
+   ========================================================== */
+
+function generateCampaign() {
+
+    const button =
+        document.getElementById("generateBtn");
+
+    if (button) {
+
+        button.disabled = true;
+
+        button.innerHTML =
+            "Generating Campaign...";
+
+    }
+
+    setStatus("📰 Fetching Latest News...",10);
+
+    setTimeout(function(){
+
+        setStatus(
+            "🧠 Analyzing Articles...",
+            25
+        );
+
+    },800);
+
+    setTimeout(function(){
+
+        setStatus(
+            "✍️ Writing Campaign...",
+            50
+        );
+
+    },1800);
+
+    setTimeout(function(){
+
+        setStatus(
+            "📄 Creating Google Doc...",
+            75
+        );
+
+    },3200);
+
+    setTimeout(function(){
+
+        setStatus(
+            "💾 Saving Campaign...",
+            90
+        );
+
+    },4200);
+
+    google.script.run
+
+            .withSuccessHandler(function(result){
+
+            if(button){
+
+                button.disabled = false;
+
+                button.innerHTML =
+                    "🚀 Generate Campaign";
+
+            }
+
+            if(result.success){
+
+                setStatus(
+                    "✅ Campaign Generated Successfully",
+                    100
+                );
+
+                loadDashboard();
+
+                if(typeof loadCampaignLibrary === "function"){
+
+                    loadCampaignLibrary();
+
+                }
+
+                if(typeof loadApprovalQueue === "function"){
+
+                    loadApprovalQueue();
+
+                }
+
+                if(typeof loadAnalytics === "function"){
+
+                    loadAnalytics();
+
+                }
+
+                setTimeout(function(){
+
+                    setStatus("Ready",0);
+
+                },2000);
+
+                alert(
+                    "Campaign generated successfully."
+                );
+
+            }else{
+
+                setStatus(
+                    "❌ Generation Failed",
+                    0
+                );
+
+                alert(result.message);
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            if(button){
+
+                button.disabled = false;
+
+                button.innerHTML =
+                    "🚀 Generate Campaign";
+
+            }
+
+            setStatus(
+                "❌ Generation Failed",
+                0
+            );
+
+            console.error(error);
+
+            alert(error);
+
+        })
+
+        .generateCampaign();
+
+}
+
+/* ==========================================================
+   Progress
+   ========================================================== */
+
+function setProgress(percent){
+
+    const bar =
+        document.getElementById("progressBar");
+
+    const text =
+        document.getElementById("progressText");
+
+    if(bar){
+
+        bar.style.width = percent + "%";
+
+    }
+
+    if(text){
+
+        text.innerHTML =
+            percent + "% Complete";
+
+    }
+
+}
+
+/* ==========================================================
+   Helpers
+   ========================================================== */
+
+function setText(id,value){
+
+    const element =
+        document.getElementById(id);
+
+    if(!element) return;
+
+    element.innerHTML = value || "-";
+
+}
+
+function showError(error){
+
+    console.error(error);
+
+    setStatus("❌ Error",0);
+
+    alert(error);
+
+}
+
+/* ==========================================================
+   Startup
+   ========================================================== */
+
+/* ==========================================================
+   Open Latest Google Doc
+========================================================== */
+
+function openLatestCampaignDoc() {
+
+    google.script.run
+
+        .withSuccessHandler(function(url){
+
+            if(!url){
+
+                alert("No Google Document found.");
+
+                return;
+
+            }
+
+            window.open(url, "_blank");
+
+        })
+
+        .withFailureHandler(function(error){
+
+            alert(error.message || error);
+
+        })
+
+        .getLatestCampaignDocUrl();
+
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+
+    loadDashboard();
+
+    const button =
+        document.getElementById("generateBtn");
+
+    if(button){
+
+        button.onclick =
+            generateCampaign;
+
+    }
+
+});
+
+</script>

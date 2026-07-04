@@ -1,0 +1,282 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Navigation Controller
+   ========================================================== */
+
+let currentView = "dashboard";
+
+/* ==========================================================
+   Hide All Views
+   ========================================================== */
+
+function hideAllViews() {
+
+    document.querySelectorAll(".view").forEach(function(view){
+
+        view.classList.remove("active");
+
+    });
+
+}
+
+/* ==========================================================
+   Reset Navigation
+   ========================================================== */
+
+function resetNavigation(){
+
+    [
+
+        "navDashboard",
+
+        "navCampaignLibrary",
+
+        "navApprovalQueue",
+
+        "navSchedular",
+
+        "navPublishing",
+
+        "navAnalytics",
+
+        "navSettings"
+
+    ].forEach(function(id){
+
+        const button = document.getElementById(id);
+
+        if(button){
+
+            button.classList.remove("bg-blue-600");
+
+            button.classList.add("hover:bg-slate-800");
+
+        }
+
+    });
+
+}
+
+/* ==========================================================
+   Activate Navigation
+   ========================================================== */
+
+function activateNavigation(id){
+
+    resetNavigation();
+
+    const button = document.getElementById(id);
+
+    if(button){
+
+        button.classList.remove("hover:bg-slate-800");
+
+        button.classList.add("bg-blue-600");
+
+    }
+
+}
+
+/* ==========================================================
+   Dashboard
+   ========================================================== */
+
+function showDashboard(){
+
+    currentView = "dashboard";
+
+    hideAllViews();
+
+    document.getElementById("dashboardView").classList.add("active");
+
+    activateNavigation("navDashboard");
+
+    if(typeof loadDashboard==="function"){
+
+        loadDashboard();
+
+    }
+
+}
+
+/* ==========================================================
+   Campaign Library
+   ========================================================== */
+
+function showCampaignLibrary(){
+
+    currentView = "campaignLibrary";
+
+    hideAllViews();
+
+    document.getElementById("campaignLibraryView").classList.add("active");
+
+    activateNavigation("navCampaignLibrary");
+
+    if(typeof loadCampaignLibrary==="function"){
+
+        loadCampaignLibrary();
+
+    }
+
+}
+
+/* ==========================================================
+   Campaign Details
+   ========================================================== */
+
+function showCampaignDetails(){
+
+    currentView = "campaignDetails";
+
+    hideAllViews();
+
+    document.getElementById("campaignDetailsView").classList.add("active");
+
+}
+
+/* ==========================================================
+   Approval Queue
+   ========================================================== */
+
+function showApprovalQueue(){
+
+    currentView = "approvalQueue";
+
+    hideAllViews();
+
+    document.getElementById("approvalQueueView").classList.add("active");
+
+    activateNavigation("navApprovalQueue");
+
+    if(typeof loadApprovalQueue==="function"){
+
+        loadApprovalQueue();
+
+    }
+
+}
+
+/* ==========================================================
+   Scheduler
+   ========================================================== */
+
+function showSchedular(){
+
+    currentView = "schedular";
+
+    hideAllViews();
+
+    document.getElementById("schedularView").classList.add("active");
+
+    activateNavigation("navSchedular");
+
+    if(typeof loadSchedular==="function"){
+
+        loadSchedular();
+
+    }
+
+}
+
+/* ==========================================================
+   Publishing
+   ========================================================== */
+
+function showPublishing(){
+
+    currentView = "publishing";
+
+    hideAllViews();
+
+    document.getElementById("publishingView").classList.add("active");
+
+    activateNavigation("navPublishing");
+
+    if(typeof loadPublishing==="function"){
+
+        loadPublishing();
+
+    }
+
+}
+
+/* ==========================================================
+   Analytics
+   ========================================================== */
+
+function showAnalytics(){
+
+    currentView = "analytics";
+
+    hideAllViews();
+
+    document.getElementById("analyticsView").classList.add("active");
+
+    activateNavigation("navAnalytics");
+
+    if(typeof loadAnalytics==="function"){
+
+        loadAnalytics();
+
+    }
+
+}
+
+/* ==========================================================
+   Settings
+   ========================================================== */
+
+function showSettings(){
+
+    currentView = "settings";
+
+    hideAllViews();
+
+    document.getElementById("settingsView").classList.add("active");
+
+    activateNavigation("navSettings");
+
+    if(typeof loadSettings==="function"){
+
+        loadSettings();
+
+    }
+
+}
+
+/* ==========================================================
+   Open Campaign
+   ========================================================== */
+
+function openCampaign(id){
+
+    showCampaignDetails();
+
+    if(typeof loadCampaignDetails==="function"){
+
+        loadCampaignDetails(id);
+
+    }
+
+}
+
+/* ==========================================================
+   Startup
+   ========================================================== */
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function(){
+
+        showDashboard();
+
+    }
+
+);
+
+</script>

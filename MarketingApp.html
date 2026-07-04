@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+  <base target="_top">
+
+  <meta charset="UTF-8">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    html,
+    body {
+
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #f1f5f9;
+
+    }
+
+    #app {
+
+      height: 100vh;
+
+    }
+
+    .view {
+
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+
+    }
+
+    .view.active {
+
+      display: block;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<div id="app" class="flex flex-col">
+
+    <?!= include("Header"); ?>
+
+    <div class="flex flex-1 overflow-hidden">
+
+        <?!= include("Sidebar"); ?>
+
+        <div class="flex-1 overflow-hidden">
+
+            <!-- Dashboard -->
+
+            <div
+                id="dashboardView"
+                class="view active">
+
+                <?!= include("Dashboard"); ?>
+
+            </div>
+
+            <!-- Campaign Library -->
+
+            <div
+                id="campaignLibraryView"
+                class="view">
+
+                <?!= include("CampaignLibrary"); ?>
+
+            </div>
+
+            <!-- Campaign Details -->
+
+            <div
+                id="campaignDetailsView"
+                class="view">
+
+                <?!= include("CampaignDetails"); ?>
+
+            </div>
+
+            <!-- Approval Queue -->
+
+            <div
+                id="approvalQueueView"
+                class="view">
+
+                <?!= include("ApprovalQueue"); ?>
+
+            </div>
+
+            <!-- Scheduler -->
+
+            <div
+                id="schedularView"
+                class="view">
+
+                <?!= include("Schedular"); ?>
+
+            </div>
+
+            <!-- Publishing -->
+
+            <div
+                id="publishingView"
+                class="view">
+
+                <?!= include("Publishing"); ?>
+
+            </div>
+
+            <!-- Analytics -->
+
+            <div
+                id="analyticsView"
+                class="view">
+
+                <?!= include("Analytics"); ?>
+
+            </div>
+
+            <!-- Settings -->
+
+            <div
+                id="settingsView"
+                class="view">
+
+                <?!= include("Settings"); ?>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<?!= include("Toast"); ?>
+
+<?!= include("NavigationJS"); ?>
+
+<?!= include("DashboardJS"); ?>
+
+<?!= include("CampaignLibraryJS"); ?>
+
+<?!= include("ApprovalQueueJS"); ?>
+
+<?!= include("AnalyticsJS"); ?>
+
+<?!= include("SettingsJS"); ?>
+
+<?!= include("SchedularJS"); ?>
+
+<?!= include("PublishingJS"); ?>
+
+<?!= include("CampaignDetailsJS"); ?>
+
+</body>
+
+</html>

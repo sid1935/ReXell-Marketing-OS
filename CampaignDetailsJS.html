@@ -1,0 +1,483 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Campaign Details Controller
+   ========================================================== */
+
+/* ==========================================================
+   Load Campaign
+   ========================================================== */
+
+function loadCampaignDetails(id){
+
+    google.script.run
+
+        .withSuccessHandler(function(campaign){
+
+            currentCampaign = campaign;
+
+            renderCampaignDetails();
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .getCampaign(id);
+
+}
+
+/* ==========================================================
+   Render Campaign
+   ========================================================== */
+
+function renderCampaignDetails(){
+
+    if(!currentCampaign) return;
+
+    document.getElementById("detailCampaignName").innerHTML =
+        currentCampaign.name;
+
+    document.getElementById("detailCreated").innerHTML =
+        currentCampaign.created;
+
+    document.getElementById("detailArticle").innerHTML =
+        currentCampaign.article;
+
+    document.getElementById("detailReason").innerHTML =
+        currentCampaign.reason;
+
+    document.getElementById("detailLinkedIn").innerHTML =
+        currentCampaign.linkedin;
+
+    document.getElementById("detailInstagram").innerHTML =
+        currentCampaign.instagram;
+
+    document.getElementById("detailTwitter").innerHTML =
+        currentCampaign.twitter;
+
+    document.getElementById("detailCarousel").innerHTML =
+        currentCampaign.carousel;
+
+    document.getElementById("detailImagePrompt").innerHTML =
+        currentCampaign.imagePrompt;
+
+    document.getElementById("workflowStatus").innerHTML =
+        currentCampaign.status;
+
+    document.getElementById("workflowApprovedBy").innerHTML =
+        currentCampaign.approvedBy || "-";
+
+    document.getElementById("detailDocButton").href =
+        currentCampaign.docUrl || "#";
+
+    document.getElementById("detailDocButtonBottom").href =
+        currentCampaign.docUrl || "#";
+
+    updateStatusBadge();
+
+    updateCharacterCounts();
+
+    updateImage();
+
+    wireButtons();
+
+}
+
+/* ==========================================================
+   Status Badge
+   ========================================================== */
+
+function updateStatusBadge(){
+
+    const badge =
+        document.getElementById("detailStatus");
+
+    badge.className =
+        "px-5 py-3 rounded-xl font-semibold";
+
+    switch(currentCampaign.status){
+
+        case "APPROVED":
+
+            badge.classList.add(
+
+                "bg-green-100",
+
+                "text-green-700"
+
+            );
+
+            badge.innerHTML = "Approved";
+
+            break;
+
+        case "REJECTED":
+
+            badge.classList.add(
+
+                "bg-red-100",
+
+                "text-red-700"
+
+            );
+
+            badge.innerHTML = "Rejected";
+
+            break;
+
+        default:
+
+            badge.classList.add(
+
+                "bg-yellow-100",
+
+                "text-yellow-700"
+
+            );
+
+            badge.innerHTML = "Pending Approval";
+
+    }
+
+}
+
+/* ==========================================================
+   Character Counts
+   ========================================================== */
+
+function updateCharacterCounts(){
+
+    document.getElementById("linkedinCount").innerHTML =
+
+        (currentCampaign.linkedin || "").length +
+
+        " Characters";
+
+    document.getElementById("instagramCount").innerHTML =
+
+        (currentCampaign.instagram || "").length +
+
+        " Characters";
+
+    document.getElementById("twitterCount").innerHTML =
+
+        (currentCampaign.twitter || "").length +
+
+        " / 280 Characters";
+
+}
+
+/* ==========================================================
+   Image Preview
+   ========================================================== */
+
+function updateImage(){
+
+    const image =
+        document.getElementById("detailImage");
+
+    const placeholder =
+        document.getElementById("imagePlaceholder");
+
+    if(currentCampaign.imageUrl){
+
+        image.src =
+            currentCampaign.imageUrl;
+
+        image.classList.remove("hidden");
+
+        placeholder.classList.add("hidden");
+
+    }
+
+    else{
+
+        image.classList.add("hidden");
+
+        placeholder.classList.remove("hidden");
+
+    }
+
+}
+
+/* ==========================================================
+   Generate AI Image
+   ========================================================== */
+
+function generateCampaignImage(){
+
+    const button =
+        document.getElementById("generateImageBtn");
+
+    button.disabled = true;
+
+    button.innerHTML =
+        "Generating Image...";
+
+    google.script.run
+
+        .withSuccessHandler(function(result){
+
+            button.disabled = false;
+
+            button.innerHTML =
+                "🎨 Generate AI Image";
+
+            if(result.success){
+
+                currentCampaign.imageUrl =
+                    result.imageUrl;
+
+                updateImage();
+
+                showToast(
+
+                    "Image Generated Successfully",
+
+                    "success"
+
+                );
+
+            }
+
+            else{
+
+                showToast(
+
+                    result.message,
+
+                    "warning"
+
+                );
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            button.disabled = false;
+
+            button.innerHTML =
+                "🎨 Generate AI Image";
+
+            showToast(error,"error");
+
+        })
+
+        .generateImageForCampaign(
+
+            currentCampaign.id
+
+        );
+
+}
+
+/* ==========================================================
+   Wire Buttons
+   ========================================================== */
+
+function wireButtons(){
+
+    document.getElementById("generateImageBtn").onclick =
+        generateCampaignImage;
+
+    document.getElementById("approveCampaignBtn").onclick =
+        approveCurrentCampaign;
+
+    document.getElementById("rejectCampaignBtn").onclick =
+        rejectCurrentCampaign;
+
+    document.getElementById("regenerateCampaignBtn").onclick =
+        regenerateCurrentCampaign;
+
+}
+
+/* ==========================================================
+   Approve
+   ========================================================== */
+
+function approveCurrentCampaign(){
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            currentCampaign.status = "APPROVED";
+
+            updateStatusBadge();
+
+            document.getElementById("workflowStatus").innerHTML =
+                "APPROVED";
+
+            showToast(
+
+                "Campaign Approved",
+
+                "success"
+
+            );
+
+            if(typeof loadDashboard==="function"){
+
+                loadDashboard();
+
+            }
+
+            if(typeof loadApprovalQueue==="function"){
+
+                loadApprovalQueue();
+
+            }
+
+            if(typeof refreshCampaignLibrary==="function"){
+
+                refreshCampaignLibrary();
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .approveCampaign(currentCampaign.id);
+
+}
+
+/* ==========================================================
+   Reject
+   ========================================================== */
+
+function rejectCurrentCampaign(){
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            currentCampaign.status = "REJECTED";
+
+            updateStatusBadge();
+
+            document.getElementById("workflowStatus").innerHTML =
+                "REJECTED";
+
+            showToast(
+
+                "Campaign Rejected",
+
+                "success"
+
+            );
+
+            if(typeof loadDashboard==="function"){
+
+                loadDashboard();
+
+            }
+
+            if(typeof loadApprovalQueue==="function"){
+
+                loadApprovalQueue();
+
+            }
+
+            if(typeof refreshCampaignLibrary==="function"){
+
+                refreshCampaignLibrary();
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .rejectCampaign(currentCampaign.id);
+
+}
+
+/* ==========================================================
+   Regenerate
+   ========================================================== */
+
+function regenerateCurrentCampaign(){
+
+    if(!confirm("Regenerate this campaign?")){
+
+        return;
+
+    }
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            showToast(
+
+                "Campaign Regenerated",
+
+                "success"
+
+            );
+
+            if(typeof loadDashboard==="function"){
+
+                loadDashboard();
+
+            }
+
+            if(typeof loadApprovalQueue==="function"){
+
+                loadApprovalQueue();
+
+            }
+
+            if(typeof refreshCampaignLibrary==="function"){
+
+                refreshCampaignLibrary();
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .regenerateCampaign(currentCampaign.id);
+
+}
+
+/* ==========================================================
+   Refresh Current Campaign
+   ========================================================== */
+
+function refreshCampaignDetails(){
+
+    if(currentCampaign){
+
+        loadCampaignDetails(currentCampaign.id);
+
+    }
+
+}
+
+console.log("CampaignDetailsJS Loaded");
+
+window.wireButtons = wireButtons;
+
+</script>

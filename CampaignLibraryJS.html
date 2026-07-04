@@ -1,0 +1,887 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Campaign Library Controller
+========================================================== */
+
+let campaignCache = [];
+
+let filteredCampaigns = [];
+
+let currentCampaign = null;
+
+/* ==========================================================
+   Load Campaign Library
+========================================================== */
+
+function loadCampaignLibrary() {
+
+    const container =
+        document.getElementById("campaignContainer");
+
+    if (!container) return;
+
+    container.innerHTML = `
+
+        <div class="col-span-3 bg-white rounded-2xl shadow-sm p-12 text-center">
+
+            <div class="text-5xl mb-6">
+
+                ⏳
+
+            </div>
+
+            <h2 class="text-2xl font-bold text-slate-700">
+
+                Loading Campaigns...
+
+            </h2>
+
+            <p class="text-slate-500 mt-3">
+
+                Fetching campaigns from Google Sheets
+
+            </p>
+
+        </div>
+
+    `;
+
+    google.script.run
+
+        .withSuccessHandler(renderCampaignLibrary)
+
+        .withFailureHandler(showCampaignLibraryError)
+
+        .getCampaigns();
+
+}
+
+/* ==========================================================
+   Render Campaign Library
+========================================================== */
+
+function renderCampaignLibrary(campaigns){
+
+    campaignCache = campaigns || [];
+
+    filterCampaigns();
+
+}
+
+/* ==========================================================
+   Search • Filter • Sort
+========================================================== */
+
+function filterCampaigns(){
+
+    const container =
+        document.getElementById("campaignContainer");
+
+    if(!container) return;
+
+    const search =
+
+        (
+
+            document.getElementById("campaignSearch")?.value
+
+            ||
+
+            ""
+
+        ).toLowerCase();
+
+    const status =
+
+        document.getElementById("statusFilter")?.value
+
+        ||
+
+        "ALL";
+
+    const sort =
+
+        document.getElementById("sortCampaigns")?.value
+
+        ||
+
+        "NEWEST";
+
+    filteredCampaigns = campaignCache.filter(function(campaign){
+
+        const matchesSearch =
+
+            (campaign.name || "")
+
+            .toLowerCase()
+
+            .includes(search)
+
+            ||
+
+            (campaign.article || "")
+
+            .toLowerCase()
+
+            .includes(search);
+
+        const matchesStatus =
+
+            status === "ALL"
+
+            ||
+
+            campaign.status === status;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if(sort === "OLDEST"){
+
+        filteredCampaigns.reverse();
+
+    }
+
+    const countLabel =
+
+        document.getElementById("campaignCountLabel");
+
+    if(countLabel){
+
+        countLabel.innerHTML =
+
+            filteredCampaigns.length +
+
+            " Campaign(s)";
+
+    }
+
+    if(filteredCampaigns.length === 0){
+
+        container.innerHTML = `
+
+            <div class="col-span-3 bg-white rounded-2xl shadow-sm p-16 text-center">
+
+                <div class="text-6xl">
+
+                    🔍
+
+                </div>
+
+                <h2 class="text-3xl font-bold mt-6">
+
+                    No Matching Campaigns
+
+                </h2>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    let html = "";
+
+    filteredCampaigns.forEach(function(campaign){
+
+        html += createCampaignCard(campaign);
+
+    });
+
+    container.innerHTML = html;
+
+}
+
+/* ==========================================================
+   Campaign Card
+========================================================== */
+
+function createCampaignCard(campaign){
+
+    let badgeColor = "bg-yellow-100 text-yellow-700";
+
+    if(campaign.status==="APPROVED")
+        badgeColor="bg-green-100 text-green-700";
+
+    if(campaign.status==="REJECTED")
+        badgeColor="bg-red-100 text-red-700";
+
+    if(campaign.status==="PUBLISHED")
+        badgeColor="bg-purple-100 text-purple-700";
+
+    const preview =
+
+        campaign.article.length>150
+
+        ? campaign.article.substring(0,150)+"..."
+
+        : campaign.article;
+
+    return `
+
+    <div
+    class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-[420px]">
+        <div class="p-6 flex flex-col h-full">
+
+            <div class="flex justify-between items-start gap-3">
+
+                <h2
+                    class="text-2xl font-bold text-slate-800 leading-tight flex-1 break-words">
+
+                    ${campaign.name}
+
+                </h2>
+
+                <span
+                    class="${badgeColor} px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+
+                    ${campaign.status.replaceAll("_"," ")}
+
+                </span>
+
+            </div>
+
+            <p class="text-sm text-slate-400 mt-3">
+
+                📅 ${campaign.created}
+
+            </p>
+
+            <hr class="my-5">
+
+            <div class="flex-1 overflow-hidden">
+
+                <p
+                    class="text-slate-600 leading-8">
+
+                    ${preview}
+
+                </p>
+
+            </div>
+
+            <hr class="my-5">
+
+            <div class="flex justify-between items-center">
+
+                <button
+    onclick="event.stopPropagation();openCampaign('${campaign.id}')"
+    class="text-blue-600 hover:text-blue-800 font-semibold">
+
+    👁 View Details
+
+</button>
+
+                <a
+                    href="${campaign.docUrl}"
+                    target="_blank"
+                    onclick="event.stopPropagation()"
+                    class="text-green-600 hover:text-green-800 font-semibold">
+
+                    📄 Google Doc
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+/* ==========================================================
+   Open Campaign
+========================================================== */
+
+function openCampaign(campaignId){
+
+    google.script.run
+
+        .withSuccessHandler(function(campaign){
+
+            currentCampaign = campaign;
+
+            populateCampaignDetails(campaign);
+
+            showCampaignDetails();
+
+            if(typeof wireButtons === "function"){
+
+                wireButtons();
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            console.error(error);
+
+            showToast(error,"error");
+
+        })
+
+        .getCampaign(campaignId);
+
+}
+/* ==========================================================
+   Populate Campaign Details
+========================================================== */
+
+function populateCampaignDetails(campaign){
+
+    setValue("detailCampaignName", campaign.name);
+
+    setValue("detailCreated", campaign.created);
+
+    setValue("detailStatus", campaign.status);
+
+    setValue("detailArticle", campaign.article);
+
+    setValue("detailReason", campaign.reason);
+
+    setValue("detailLinkedIn", campaign.linkedin);
+
+    setValue("detailInstagram", campaign.instagram);
+
+    setValue("detailTwitter", campaign.twitter);
+
+    setValue("detailCarousel", campaign.carousel);
+
+    setValue("detailImagePrompt", campaign.imagePrompt);
+
+    setValue("workflowStatus", campaign.status);
+
+    setValue(
+
+        "workflowApprovedBy",
+
+        campaign.approvedBy || "-"
+
+    );
+
+    const docTop =
+
+        document.getElementById(
+
+            "detailDocButton"
+
+        );
+
+    if(docTop){
+
+        docTop.href =
+
+            campaign.docUrl || "#";
+
+    }
+
+    const docBottom =
+
+        document.getElementById(
+
+            "detailDocButtonBottom"
+
+        );
+
+    if(docBottom){
+
+        docBottom.href =
+
+            campaign.docUrl || "#";
+
+    }
+
+    const image =
+
+        document.getElementById(
+
+            "detailImage"
+
+        );
+
+    const placeholder =
+
+        document.getElementById(
+
+            "imagePlaceholder"
+
+        );
+
+    if(image && placeholder){
+
+        if(campaign.imageUrl){
+
+            image.src =
+
+                campaign.imageUrl;
+
+            image.classList.remove(
+
+                "hidden"
+
+            );
+
+            placeholder.classList.add(
+
+                "hidden"
+
+            );
+
+        }
+
+        else{
+
+            image.removeAttribute("src");
+
+            image.classList.add(
+
+                "hidden"
+
+            );
+
+            placeholder.classList.remove(
+
+                "hidden"
+
+            );
+
+        }
+
+    }
+
+    updateCharacterCounters(campaign);
+
+}
+
+/* ==========================================================
+   Character Counters
+========================================================== */
+
+function updateCharacterCounters(campaign){
+
+    setCounter(
+
+        "linkedinCount",
+
+        campaign.linkedin
+
+    );
+
+    setCounter(
+
+        "instagramCount",
+
+        campaign.instagram
+
+    );
+
+    setCounter(
+
+        "twitterCount",
+
+        campaign.twitter
+
+    );
+
+}
+
+/* ==========================================================
+   Counter Helper
+========================================================== */
+
+function setCounter(id,text){
+
+    const element =
+
+        document.getElementById(id);
+
+    if(!element) return;
+
+    element.innerHTML =
+
+        (text || "").length +
+
+        " characters";
+
+}
+
+/* ==========================================================
+   Helpers
+========================================================== */
+
+function setValue(id,value){
+
+    const element =
+
+        document.getElementById(id);
+
+    if(!element) return;
+
+    element.innerHTML =
+
+        value || "-";
+
+}
+
+/* ==========================================================
+   Generate AI Image
+========================================================== */
+
+function generateSelectedCampaignImage(){
+
+    if(!currentCampaign){
+
+        alert("No campaign selected.");
+
+        return;
+
+    }
+
+    const button =
+
+        document.getElementById(
+
+            "generateImageBtn"
+
+        );
+
+    if(button){
+
+        button.disabled = true;
+
+        button.innerHTML =
+
+            "Generating AI Image...";
+
+    }
+
+    google.script.run
+
+        .withSuccessHandler(function(result){
+
+            if(button){
+
+                button.disabled = false;
+
+                button.innerHTML =
+
+                    "🎨 Generate AI Image";
+
+            }
+
+            if(result.success){
+
+                currentCampaign.imageUrl =
+
+                    result.imageUrl;
+
+                populateCampaignDetails(
+
+                    currentCampaign
+
+                );
+
+                loadCampaignLibrary();
+
+                showToast(
+
+                    "AI Image Generated Successfully",
+
+                    "success"
+
+                );
+
+            }
+
+            else{
+
+                showToast(
+
+                    result.message,
+
+                    "error"
+
+                );
+
+            }
+
+        })
+
+        .withFailureHandler(function(error){
+
+            if(button){
+
+                button.disabled = false;
+
+                button.innerHTML =
+
+                    "🎨 Generate AI Image";
+
+            }
+
+            console.error(error);
+
+            showToast(
+
+                error,
+
+                "error"
+
+            );
+
+        })
+
+        .generateImageForCampaign(
+
+            currentCampaign.id
+
+        );
+
+}
+
+/* ==========================================================
+   Refresh Library
+========================================================== */
+
+function refreshCampaignLibrary(){
+
+    loadCampaignLibrary();
+
+}
+
+/* ==========================================================
+   Error Handling
+========================================================== */
+
+function showCampaignLibraryError(error){
+
+    console.error(error);
+
+    const container =
+
+        document.getElementById(
+
+            "campaignContainer"
+
+        );
+
+    if(!container) return;
+
+    container.innerHTML = `
+
+        <div class="col-span-3 bg-white rounded-2xl shadow-sm p-16 text-center">
+
+            <div class="text-6xl">
+
+                ❌
+
+            </div>
+
+            <h2 class="text-3xl font-bold mt-6">
+
+                Unable to Load Campaigns
+
+            </h2>
+
+            <p class="text-slate-500 mt-4">
+
+                ${error}
+
+            </p>
+
+            <button
+
+                onclick="loadCampaignLibrary()"
+
+                class="mt-8 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl">
+
+                Try Again
+
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+/* ==========================================================
+   Copy Helpers
+========================================================== */
+
+function copyLinkedIn(){
+
+    navigator.clipboard.writeText(
+
+        currentCampaign.linkedin
+
+    );
+
+    showToast(
+
+        "LinkedIn copied",
+
+        "success"
+
+    );
+
+}
+
+function copyInstagram(){
+
+    navigator.clipboard.writeText(
+
+        currentCampaign.instagram
+
+    );
+
+    showToast(
+
+        "Instagram copied",
+
+        "success"
+
+    );
+
+}
+
+function copyTwitter(){
+
+    navigator.clipboard.writeText(
+
+        currentCampaign.twitter
+
+    );
+
+    showToast(
+
+        "Twitter copied",
+
+        "success"
+
+    );
+
+}
+
+/* ==========================================================
+   Open Google Doc
+========================================================== */
+
+function openCampaignGoogleDoc(){
+
+    if(!currentCampaign){
+
+        showToast(
+
+            "No campaign selected.",
+
+            "warning"
+
+        );
+
+        return;
+
+    }
+
+    if(!currentCampaign.docUrl){
+
+        showToast(
+
+            "Google Document not available.",
+
+            "warning"
+
+        );
+
+        return;
+
+    }
+
+    window.open(
+
+        currentCampaign.docUrl,
+
+        "_blank"
+
+    );
+
+}
+
+/* ==========================================================
+   Open Image
+========================================================== */
+
+function openCampaignImage(){
+
+    if(
+
+        !currentCampaign ||
+
+        !currentCampaign.imageUrl
+
+    ){
+
+        showToast(
+
+            "No image available.",
+
+            "warning"
+
+        );
+
+        return;
+
+    }
+
+    window.open(
+
+        currentCampaign.imageUrl,
+
+        "_blank"
+
+    );
+
+}
+
+/* ==========================================================
+   Startup
+========================================================== */
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function(){
+
+        loadCampaignLibrary();
+
+        const imageButton =
+
+            document.getElementById(
+
+                "generateImageBtn"
+
+            );
+
+        if(imageButton){
+
+            imageButton.onclick =
+
+                generateSelectedCampaignImage;
+
+        }
+
+    }
+
+);
+
+</script>

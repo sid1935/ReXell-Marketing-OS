@@ -1,0 +1,282 @@
+<script>
+
+/* ==========================================================
+   ReXell Marketing OS
+   Scheduler Controller
+   ========================================================== */
+
+let schedulerCampaigns = [];
+
+/* ==========================================================
+   Load Scheduler
+   ========================================================== */
+
+function loadSchedular() {
+
+    google.script.run
+        .withSuccessHandler(function(campaigns){
+
+            schedulerCampaigns = (campaigns || []).filter(function(c){
+
+                return c.status === "APPROVED" ||
+                       c.status === "SCHEDULED" ||
+                       c.status === "PUBLISHED";
+
+            });
+
+            renderSchedular();
+
+        })
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+        .getCampaigns();
+
+}
+
+/* ==========================================================
+   Render
+   ========================================================== */
+
+function renderSchedular(){
+
+    const container =
+        document.getElementById("schedularContainer");
+
+    if(!container) return;
+
+    document.getElementById("readyCampaignCount").innerHTML =
+        schedulerCampaigns.filter(c=>c.status==="APPROVED").length;
+
+    document.getElementById("scheduledCampaignCount").innerHTML =
+        schedulerCampaigns.filter(c=>c.workflow==="SCHEDULED").length;
+
+    document.getElementById("publishedCampaignCount").innerHTML =
+        schedulerCampaigns.filter(c=>c.workflow==="PUBLISHED").length;
+
+    document.getElementById("failedCampaignCount").innerHTML = 0;
+
+    if(!schedulerCampaigns.length){
+
+        container.innerHTML = `
+
+        <div class="bg-white rounded-xl p-12 text-center">
+
+            <div class="text-6xl">📭</div>
+
+            <h2 class="text-2xl font-bold mt-4">
+
+                No campaigns available
+
+            </h2>
+
+        </div>
+
+        `;
+
+        return;
+
+    }
+
+    let html = "";
+
+    schedulerCampaigns.forEach(function(c){
+
+        html += `
+
+        <div class="bg-white rounded-2xl shadow-sm p-8">
+
+            <div class="flex justify-between">
+
+                <div>
+
+                    <h2 class="text-2xl font-bold">
+
+                        ${c.name}
+
+                    </h2>
+
+                    <p class="text-slate-500 mt-2">
+
+                        ${c.created}
+
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <span class="bg-blue-100 text-blue-700 px-4 py-2 rounded-xl">
+
+                        ${c.status}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="mt-6">
+
+                <label class="font-semibold">
+
+                    Schedule Publish
+
+                </label>
+
+                <input
+
+                    id="schedule_${c.id}"
+
+                    type="datetime-local"
+
+                    class="border rounded-xl px-4 py-3 w-full mt-2"
+
+                >
+
+            </div>
+
+            <div class="flex gap-3 mt-6">
+
+                <button
+
+                    onclick="scheduleCampaignUI('${c.id}')"
+
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl">
+
+                    📅 Schedule
+
+                </button>
+
+                <button
+
+                    onclick="publishNowUI('${c.id}')"
+
+                    class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl">
+
+                    🚀 Publish Now
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    container.innerHTML = html;
+
+}
+
+/* ==========================================================
+   Schedule
+   ========================================================== */
+
+function scheduleCampaignUI(id){
+
+    const value =
+        document.getElementById("schedule_"+id).value;
+
+    if(!value){
+
+        showToast(
+
+            "Select a date first",
+
+            "warning"
+
+        );
+
+        return;
+
+    }
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            showToast(
+
+                "Campaign Scheduled",
+
+                "success"
+
+            );
+
+            loadSchedular();
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .scheduleCampaign(id,value);
+
+}
+
+/* ==========================================================
+   Publish
+   ========================================================== */
+
+function publishNowUI(id){
+
+    google.script.run
+
+        .withSuccessHandler(function(){
+
+            showToast(
+
+                "Campaign Published",
+
+                "success"
+
+            );
+
+            loadSchedular();
+
+        })
+
+        .withFailureHandler(function(error){
+
+            showToast(error,"error");
+
+        })
+
+        .publishCampaignNow(id);
+
+}
+
+/* ==========================================================
+   Refresh
+   ========================================================== */
+
+function refreshSchedular(){
+
+    loadSchedular();
+
+}
+
+/* ==========================================================
+   Startup
+   ========================================================== */
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function(){
+
+        loadSchedular();
+
+    }
+
+);
+
+</script>

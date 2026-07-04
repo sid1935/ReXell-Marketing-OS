@@ -1,0 +1,183 @@
+<div class="h-full overflow-y-auto bg-slate-100">
+
+    <!-- Header -->
+
+    <div class="bg-white border-b border-slate-200 px-10 py-8">
+
+        <div class="flex justify-between items-center">
+
+            <div>
+
+                <h1 class="text-4xl font-bold text-slate-800">
+
+                    📤 Publishing Center
+
+                </h1>
+
+                <p class="text-slate-500 mt-2">
+
+                    Publish approved campaigns to your connected social platforms.
+
+                </p>
+
+            </div>
+
+            <button
+                onclick="refreshPublishing()"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                🔄 Refresh
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Summary -->
+
+    <div class="grid grid-cols-4 gap-6 p-8">
+
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+
+            <p class="text-slate-500 text-sm">
+
+                Ready to Publish
+
+            </p>
+
+            <h2
+                id="publishReadyCount"
+                class="text-5xl font-bold text-blue-600 mt-4">
+
+                0
+
+            </h2>
+
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+
+            <p class="text-slate-500 text-sm">
+
+                Published Today
+
+            </p>
+
+            <h2
+                id="publishedTodayCount"
+                class="text-5xl font-bold text-green-600 mt-4">
+
+                0
+
+            </h2>
+
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+
+            <p class="text-slate-500 text-sm">
+
+                Scheduled
+
+            </p>
+
+            <h2
+                id="scheduledCount"
+                class="text-5xl font-bold text-yellow-500 mt-4">
+
+                0
+
+            </h2>
+
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+
+            <p class="text-slate-500 text-sm">
+
+                Failed
+
+            </p>
+
+            <h2
+                id="failedPublishCount"
+                class="text-5xl font-bold text-red-600 mt-4">
+
+                0
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <!-- Publish Queue -->
+
+    <div class="px-8 pb-8">
+
+        <div class="bg-white rounded-2xl shadow-sm p-8">
+
+            <div class="flex justify-between items-center">
+
+                <h2 class="text-2xl font-bold">
+
+                    🚀 Publish Queue
+
+                </h2>
+
+                <button
+                    onclick="publishAllCampaigns()"
+                    class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold">
+
+                    Publish All
+
+                </button>
+
+            </div>
+
+            <div
+                id="publishingContainer"
+                class="space-y-6 mt-8">
+
+                <div class="text-center py-20 text-slate-500">
+
+                    Loading campaigns...
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Publishing History -->
+
+    <div class="px-8 pb-10">
+
+        <div class="bg-white rounded-2xl shadow-sm p-8">
+
+            <h2 class="text-2xl font-bold">
+
+                📜 Publishing History
+
+            </h2>
+
+            <div
+                id="publishingHistory"
+                class="mt-8">
+
+                <div class="text-slate-500">
+
+                    No publishing activity yet.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
